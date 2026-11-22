@@ -26,7 +26,7 @@ inline constexpr std::array<Box, 4> kBoundary{{
     {"south", 0, -4.8, 11.76, 0.16, 1.8},
 }};
 
-inline constexpr std::array<Box, 8> kShelves{{
+inline constexpr std::array<Box, 11> kShelves{{
     {"shelf_a1", -2.7, -2.0, 3.5, 0.55, 1.4},
     {"shelf_a2", 2.7, -2.0, 3.5, 0.55, 1.4},
     {"shelf_b1", -2.7, 0.0, 3.5, 0.55, 1.4},
@@ -35,6 +35,9 @@ inline constexpr std::array<Box, 8> kShelves{{
     {"shelf_c2", 2.7, 2.0, 3.5, 0.55, 1.4},
     {"pallet", 3.4, 3.3, 1.0, 0.7, 0.7},
     {"cart", -3.6, 3.5, 0.8, 0.6, 0.85},
+    {"receiving_cabinet", 1.60, -3.45, 0.48, 0.90, 1.30},
+    {"service_cabinet", -2.05, 1.45, 0.82, 0.38, 1.10},
+    {"packing_station", 1.85, 3.05, 0.60, 0.54, 0.92},
 }};
 
 inline constexpr std::array<Box, 5> kMaze{{
