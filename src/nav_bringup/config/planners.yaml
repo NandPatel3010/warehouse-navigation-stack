@@ -1,0 +1,40 @@
+planner_server:
+  ros__parameters:
+    planner_plugins: ["NavFn", "Smac2D", "Warehouse", "ClearanceZero", "ClearanceHigh", "SmoothingOff", "SmoothingLight"]
+    NavFn:
+      plugin: nav2_navfn_planner::NavfnPlanner
+      use_astar: false
+      allow_unknown: false
+      tolerance: 0.0
+    Smac2D:
+      plugin: nav2_smac_planner::SmacPlanner2D
+      tolerance: 0.0
+      allow_unknown: false
+      downsample_costmap: false
+      cost_travel_multiplier: 2.0
+      max_planning_time: 0.5
+      smooth_path: true
+    Warehouse:
+      plugin: warehouse::planner::PlannerPlugin
+      w_length: 1.0
+      w_clearance: 2.0
+      allow_unknown: false
+      snap_radius_m: 0.0
+      spacing_m: 0.10
+      smoothing_iterations: 20
+      smoothing_strength: 0.35
+      smoothing_anchor: 0.15
+      budget_ms: 500
+    ClearanceZero:
+      plugin: warehouse::planner::PlannerPlugin
+      w_clearance: 0.0
+    ClearanceHigh:
+      plugin: warehouse::planner::PlannerPlugin
+      w_clearance: 6.0
+    SmoothingOff:
+      plugin: warehouse::planner::PlannerPlugin
+      smoothing_iterations: 0
+    SmoothingLight:
+      plugin: warehouse::planner::PlannerPlugin
+      smoothing_iterations: 8
+      smoothing_strength: 0.18

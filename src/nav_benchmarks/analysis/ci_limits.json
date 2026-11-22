@@ -1,0 +1,4 @@
+{
+  "planner_smoke_p95_ms": 1000,
+  "basis": "Provisional acceptance budget including ROS action overhead. No CI baseline is available yet."
+}

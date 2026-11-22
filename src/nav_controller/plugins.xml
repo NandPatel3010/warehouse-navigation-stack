@@ -1,0 +1,5 @@
+<library path="controller_plugin">
+  <class type="warehouse::controller::ControllerPlugin" base_class_type="nav2_core::Controller">
+    <description>Differential-drive Pure Pursuit local control with predicted footprint checks.</description>
+  </class>
+</library>

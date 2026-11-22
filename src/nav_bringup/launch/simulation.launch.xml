@@ -1,0 +1,55 @@
+<launch>
+  <arg name="world" default="warehouse"/>
+  <arg name="headless" default="false"/>
+  <arg name="rviz" default="true"/>
+  <arg name="rviz_fixed_frame" default="odom"/>
+  <arg name="spawn_x_m" default="-4.9"/>
+  <arg name="spawn_y_m" default="-3.2"/>
+  <arg name="spawn_yaw_rad" default="0.0"/>
+  <arg name="dynamic" default="false"/>
+  <arg name="dynamic_autostart" default="true"/>
+  <arg name="seed" default="42"/>
+
+  <set_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share turtlebot3_gazebo)/models:$(env GZ_SIM_RESOURCE_PATH '')"/>
+  <set_env name="WAREHOUSE_DYNAMIC" value="$(var dynamic)"/>
+  <set_env name="WAREHOUSE_DYNAMIC_AUTOSTART" value="$(var dynamic_autostart)"/>
+  <set_env name="WAREHOUSE_SEED" value="$(var seed)"/>
+
+  <executable unless="$(var headless)"
+    cmd="gz sim -r &quot;$(find-pkg-share nav_sim_tools)/worlds/$(var world).sdf&quot;" output="screen"/>
+  <executable if="$(var headless)"
+    cmd="gz sim -s -r --headless-rendering &quot;$(find-pkg-share nav_sim_tools)/worlds/$(var world).sdf&quot;" output="screen"/>
+
+  <node pkg="ros_gz_sim" exec="create" name="spawn_burger" output="screen"
+        args="-world $(var world) -name turtlebot3_burger -file &quot;$(find-pkg-share turtlebot3_gazebo)/models/turtlebot3_burger/model.sdf&quot; -x $(var spawn_x_m) -y $(var spawn_y_m) -z 0.11 -Y $(var spawn_yaw_rad)">
+    <param name="use_sim_time" value="true"/>
+  </node>
+
+  <node pkg="ros_gz_bridge" exec="parameter_bridge" name="sim_bridge">
+    <param name="use_sim_time" value="true"/>
+    <param name="config_file" value="$(find-pkg-share nav_bringup)/config/bridge.yaml"/>
+  </node>
+  <node pkg="ros_gz_bridge" exec="parameter_bridge" name="scan_bridge">
+    <param name="use_sim_time" value="true"/>
+    <param name="override_frame_id" value="base_scan"/>
+    <param name="config_file" value="$(find-pkg-share nav_bringup)/config/bridge_scan.yaml"/>
+  </node>
+  <node pkg="ros_gz_bridge" exec="parameter_bridge" name="imu_bridge">
+    <param name="use_sim_time" value="true"/>
+    <param name="override_frame_id" value="imu_link"/>
+    <param name="config_file" value="$(find-pkg-share nav_bringup)/config/bridge_imu.yaml"/>
+  </node>
+  <node pkg="robot_state_publisher" exec="robot_state_publisher" name="robot_state_publisher">
+    <param name="use_sim_time" value="true"/>
+    <param name="robot_description" type="str"
+           value="$(command 'xacro &quot;$(find-pkg-share turtlebot3_description)/urdf/turtlebot3_burger.urdf&quot;')"/>
+  </node>
+  <node pkg="robot_localization" exec="ekf_node" name="wheel_imu_ekf">
+    <param from="$(find-pkg-share nav_bringup)/config/ekf.yaml"/>
+    <remap from="odometry/filtered" to="/odom"/>
+  </node>
+  <node if="$(var rviz)" pkg="rviz2" exec="rviz2" name="rviz2" output="screen"
+        args="-d &quot;$(find-pkg-share nav_bringup)/config/warehouse.rviz&quot; -f $(var rviz_fixed_frame)">
+    <param name="use_sim_time" value="true"/>
+  </node>
+</launch>

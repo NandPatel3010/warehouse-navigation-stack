@@ -1,0 +1,47 @@
+name: Headless Gazebo integration
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  gazebo:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential cmake git python3-colcon-common-extensions python3-rosdep \
+            libegl-mesa0 libgl1-mesa-dri
+      - uses: actions/checkout@v4
+      - name: Resolve dependencies
+        run: |
+          if [[ ! -f /etc/ros/rosdep/sources.list.d/20-default.list ]]; then rosdep init; fi
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths src --ignore-src --rosdistro jazzy -y
+      - name: Build and exercise simulation
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          colcon build --event-handlers console_direct+ --cmake-args \
+            -DBUILD_TESTING=ON -DWAREHOUSE_HEADLESS_TEST=ON
+          source install/setup.bash
+          colcon test --packages-select nav_benchmarks --event-handlers console_direct+ \
+            --return-code-on-test-failure
+          colcon test-result --verbose
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: headless-ros-logs
+          path: |
+            log/
+            build/nav_benchmarks/test_results/

@@ -1,0 +1,15 @@
+<launch>
+  <arg name="world" default="warehouse"/>
+  <arg name="headless" default="false"/>
+  <arg name="rviz" default="true"/>
+  <include file="$(find-pkg-share nav_bringup)/launch/simulation.launch.xml">
+    <arg name="world" value="$(var world)"/>
+    <arg name="headless" value="$(var headless)"/>
+    <arg name="rviz" value="$(var rviz)"/>
+    <arg name="rviz_fixed_frame" value="map"/>
+  </include>
+  <include file="$(find-pkg-share slam_toolbox)/launch/online_async_launch.py">
+    <arg name="use_sim_time" value="true"/>
+    <arg name="slam_params_file" value="$(find-pkg-share nav_bringup)/config/slam.yaml"/>
+  </include>
+</launch>

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nav_sim_tools</name>
+  <version>0.0.1</version>
+  <description>Gazebo warehouse scene generation, dynamic props, and evaluation pose telemetry.</description>
+  <maintainer email="97367074+NandPatel3010@users.noreply.github.com">Nand Patel</maintainer>
+  <license>UNLICENSED</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>gz_sim_vendor</depend>
+  <depend>gz_plugin_vendor</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

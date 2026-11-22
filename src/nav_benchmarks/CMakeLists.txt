@@ -1,0 +1,45 @@
+cmake_minimum_required(VERSION 3.16)
+project(nav_benchmarks LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+add_compile_options(-Wall -Wextra -Wpedantic -Werror)
+
+find_package(ament_cmake REQUIRED)
+find_package(nav_planner REQUIRED)
+find_package(nav_sim_tools REQUIRED)
+set(ros_deps geometry_msgs lifecycle_msgs nav2_msgs nav_msgs rclcpp rclcpp_action sensor_msgs
+  std_msgs tf2 tf2_ros)
+foreach(dependency IN LISTS ros_deps)
+  find_package(${dependency} REQUIRED)
+endforeach()
+
+add_executable(planner_bench src/planner_bench.cpp)
+target_link_libraries(planner_bench nav_planner::planner_core)
+ament_target_dependencies(planner_bench ${ros_deps})
+add_executable(route_runner src/route_runner.cpp)
+target_link_libraries(route_runner nav_sim_tools::scene_layout)
+ament_target_dependencies(route_runner ${ros_deps})
+add_executable(generate_fixtures src/generate_fixtures.cpp)
+target_link_libraries(generate_fixtures nav_sim_tools::scene_layout)
+add_executable(simulation_probe src/simulation_probe.cpp)
+target_link_libraries(simulation_probe nav_sim_tools::scene_layout)
+ament_target_dependencies(simulation_probe ${ros_deps})
+
+install(TARGETS planner_bench route_runner generate_fixtures simulation_probe
+  DESTINATION lib/${PROJECT_NAME})
+
+option(WAREHOUSE_HEADLESS_TEST "Exercise headless Gazebo in launch_testing" OFF)
+if(BUILD_TESTING AND WAREHOUSE_HEADLESS_TEST)
+  find_package(ament_cmake_ros REQUIRED)
+  find_package(launch_testing_ament_cmake REQUIRED)
+  function(add_isolated_launch_test path)
+    add_launch_test("${path}" RUNNER "${ament_cmake_ros_DIR}/run_test_isolated.py" ${ARGN})
+  endfunction()
+  add_isolated_launch_test(test/headless.launch.py TIMEOUT 210 TARGET warehouse_navigation)
+  add_isolated_launch_test(test/headless.launch.py TIMEOUT 210 TARGET warehouse_sensors
+    ENV WAREHOUSE_TEST_SCENARIO=sensors)
+  add_isolated_launch_test(test/headless.launch.py TIMEOUT 490 TARGET warehouse_detour
+    ENV WAREHOUSE_TEST_SCENARIO=detour)
+endif()
+ament_package()

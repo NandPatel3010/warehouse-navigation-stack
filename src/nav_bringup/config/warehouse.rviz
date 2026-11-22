@@ -1,0 +1,83 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: nav2_rviz_plugins/Navigation 2
+    Name: Navigation 2
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: Floor grid
+    - Class: rviz_default_plugins/RobotModel
+      Enabled: true
+      Name: TurtleBot3 Burger
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/LaserScan
+      Enabled: true
+      Name: Laser
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+      Size (m): 0.035
+    - Class: rviz_default_plugins/Axes
+      Enabled: true
+      Name: IMU frame
+      Reference Frame: imu_link
+      Length: 0.25
+    - Class: rviz_imu_plugin/Imu
+      Enabled: true
+      Name: IMU
+      Topic:
+        Value: /imu
+        Reliability Policy: Best Effort
+    - Class: rviz_default_plugins/Map
+      Enabled: true
+      Name: SLAM or saved map
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/Map
+      Enabled: true
+      Name: Global costmap
+      Color Scheme: costmap
+      Alpha: 0.35
+      Topic:
+        Value: /global_costmap/costmap
+    - Class: rviz_default_plugins/Map
+      Enabled: true
+      Name: Local costmap
+      Color Scheme: costmap
+      Alpha: 0.45
+      Topic:
+        Value: /local_costmap/costmap
+    - Class: rviz_default_plugins/Path
+      Enabled: true
+      Name: Global plan
+      Color: 35; 230; 130
+      Topic:
+        Value: /plan
+    - Class: rviz_default_plugins/Path
+      Enabled: true
+      Name: Pursuit arc
+      Color: 255; 150; 35
+      Topic:
+        Value: /warehouse_local_path
+  Enabled: true
+  Global Options:
+    Background Color: 28; 32; 38
+    Fixed Frame: map
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+    - Class: nav2_rviz_plugins/GoalTool
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Scale: 60

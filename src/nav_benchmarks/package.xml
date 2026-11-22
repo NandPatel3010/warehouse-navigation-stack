@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nav_benchmarks</name>
+  <version>0.0.1</version>
+  <description>Seeded offline and simulated navigation benchmark runners.</description>
+  <maintainer email="97367074+NandPatel3010@users.noreply.github.com">Nand Patel</maintainer>
+  <license>UNLICENSED</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>geometry_msgs</depend>
+  <depend>lifecycle_msgs</depend>
+  <depend>nav2_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>nav_planner</depend>
+  <depend>nav_sim_tools</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <test_depend>ament_cmake_ros</test_depend>
+  <test_depend>ament_index_python</test_depend>
+  <test_depend>launch</test_depend>
+  <test_depend>launch_testing</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>nav_bringup</test_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,66 @@
+<launch>
+  <arg name="map" description="Absolute path to the saved map YAML"/>
+  <arg name="world" default="warehouse"/>
+  <arg name="headless" default="false"/>
+  <arg name="rviz" default="true"/>
+  <arg name="dynamic" default="false"/>
+  <arg name="dynamic_autostart" default="true"/>
+  <arg name="seed" default="42"/>
+  <arg name="spawn_x_m" default="-4.9"/>
+  <arg name="spawn_y_m" default="-3.2"/>
+  <arg name="spawn_yaw_rad" default="0.0"/>
+  <arg name="map_x_m" default="0.0"/>
+  <arg name="map_y_m" default="0.0"/>
+  <arg name="map_yaw_rad" default="0.0"/>
+  <arg name="profile" default="navfn_dwb"/>
+
+  <include file="$(find-pkg-share nav_bringup)/launch/simulation.launch.xml">
+    <arg name="world" value="$(var world)"/>
+    <arg name="headless" value="$(var headless)"/>
+    <arg name="rviz" value="$(var rviz)"/>
+    <arg name="rviz_fixed_frame" value="map"/>
+    <arg name="dynamic" value="$(var dynamic)"/>
+    <arg name="dynamic_autostart" value="$(var dynamic_autostart)"/>
+    <arg name="seed" value="$(var seed)"/>
+    <arg name="spawn_x_m" value="$(var spawn_x_m)"/>
+    <arg name="spawn_y_m" value="$(var spawn_y_m)"/>
+    <arg name="spawn_yaw_rad" value="$(var spawn_yaw_rad)"/>
+  </include>
+  <let name="params" value="$(find-pkg-share nav_bringup)/config/nav2.yaml"/>
+
+  <node pkg="nav2_map_server" exec="map_server" name="map_server">
+    <param name="use_sim_time" value="true"/>
+    <param name="yaml_filename" value="$(var map)"/>
+  </node>
+  <node pkg="nav2_amcl" exec="amcl" name="amcl">
+    <param from="$(var params)"/>
+    <param name="initial_pose.x" value="$(var map_x_m)"/>
+    <param name="initial_pose.y" value="$(var map_y_m)"/>
+    <param name="initial_pose.yaw" value="$(var map_yaw_rad)"/>
+  </node>
+  <node pkg="nav2_planner" exec="planner_server" name="planner_server">
+    <param from="$(var params)"/>
+    <param from="$(find-pkg-share nav_bringup)/config/planners.yaml"/>
+  </node>
+  <node pkg="nav2_controller" exec="controller_server" name="controller_server">
+    <param from="$(var params)"/>
+  </node>
+  <node pkg="nav2_behaviors" exec="behavior_server" name="behavior_server">
+    <param from="$(var params)"/>
+  </node>
+  <node pkg="nav2_bt_navigator" exec="bt_navigator" name="bt_navigator">
+    <param from="$(var params)"/>
+    <param name="default_nav_to_pose_bt_xml"
+           value="$(find-pkg-share nav_bringup)/behavior_trees/$(var profile).xml"/>
+  </node>
+  <node pkg="nav2_lifecycle_manager" exec="lifecycle_manager" name="lifecycle_manager_localization">
+    <param name="use_sim_time" value="true"/>
+    <param name="autostart" value="true"/>
+    <param name="node_names" value="['map_server','amcl']"/>
+  </node>
+  <node pkg="nav2_lifecycle_manager" exec="lifecycle_manager" name="lifecycle_manager_navigation">
+    <param name="use_sim_time" value="true"/>
+    <param name="autostart" value="true"/>
+    <param name="node_names" value="['controller_server','planner_server','behavior_server','bt_navigator']"/>
+  </node>
+</launch>

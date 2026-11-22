@@ -13,14 +13,13 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-
       - name: Install build and lint tools
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            build-essential clang-format-18 clang-tidy-18 cmake \
-            python3-colcon-common-extensions python3-rosdep
+            build-essential clang-format-18 clang-tidy-18 cmake git \
+            procps python3-colcon-common-extensions python3-rosdep util-linux
+      - uses: actions/checkout@v4
 
       - name: Resolve package dependencies
         run: |
@@ -32,3 +31,14 @@ jobs:
 
       - name: Format, build, and test
         run: bash scripts/check.sh
+
+      - name: Offline planner smoke benchmark
+        run: bash scripts/benchmark_planner.sh --smoke
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jazzy-checks
+          path: |
+            log/
+            build/benchmark-ci/
