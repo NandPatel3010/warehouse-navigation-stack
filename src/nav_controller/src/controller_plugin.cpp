@@ -88,7 +88,7 @@ public:
   }
 
   void reset() override {
-    path_ = {};
+    path_ = nav_msgs::msg::Path{};
     segment_ = 0;
   }
 
