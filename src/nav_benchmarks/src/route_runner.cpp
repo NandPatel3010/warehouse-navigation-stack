@@ -192,6 +192,7 @@ private:
 };
 
 int run(const Route &route, const std::string &output) {
+  std::optional<Point> estimated_position;
   auto node = rclcpp::Node::make_shared(
       "warehouse_route_runner",
       rclcpp::NodeOptions().parameter_overrides({rclcpp::Parameter("use_sim_time", true)}));
@@ -221,7 +222,12 @@ int run(const Route &route, const std::string &output) {
   goal.behavior_tree = route.tree;
   observations.begin();
   const auto began = node->now();
-  auto sent = client->async_send_goal(goal);
+  rclcpp_action::Client<Action>::SendGoalOptions goal_options;
+  goal_options.feedback_callback = [&](auto, const auto &feedback) {
+    const auto &position = feedback->current_pose.pose.position;
+    estimated_position = Point{position.x, position.y};
+  };
+  auto sent = client->async_send_goal(goal, goal_options);
   if (rclcpp::spin_until_future_complete(node, sent, 10s) != rclcpp::FutureReturnCode::SUCCESS ||
       !sent.get()) {
     throw std::runtime_error("Navigation action was not accepted");
@@ -258,7 +264,8 @@ int run(const Route &route, const std::string &output) {
     auto canceled = client->async_cancel_goal(handle);
     rclcpp::spin_until_future_complete(node, canceled, 3s);
   }
-  const double terminal_error_m = distance(route.goal, observations.position());
+  const Point terminal_world = observations.position();
+  const double terminal_error_m = distance(route.goal, terminal_world);
   const bool goal_observed = terminal_error_m <= 0.30;
   auto out = openCsv(output,
                      "commit,ros_distro,hardware,map_hash,route_id,seed,profile,dynamic,"
@@ -275,12 +282,19 @@ int run(const Route &route, const std::string &output) {
       << route.registration.yaw_rad << ',' << route.timeout_s << ',' << success << ',' << status
       << ',' << goal_observed << ',' << terminal_error_m << ',' << elapsed;
   observations.report(out);
-  RCLCPP_INFO(node->get_logger(), "Route %s: %s, ground-truth goal error %.3f m", route.id.c_str(),
-              status.c_str(), terminal_error_m);
+  RCLCPP_INFO(node->get_logger(),
+              "Route %s: %s, ground-truth pose (%.3f, %.3f), goal error %.3f m", route.id.c_str(),
+              status.c_str(), terminal_world.x, terminal_world.y, terminal_error_m);
   if (route.id == "smoke" && (!success || !goal_observed || !observations.measured())) {
     return 2;
   }
   if (route.id == "dynamic_smoke" && (!success || !goal_observed || !observations.detoured())) {
+    if (estimated_position) {
+      const auto truth = route.registration.toMap(terminal_world);
+      RCLCPP_ERROR(node->get_logger(),
+                   "Last Nav2 estimate (%.3f, %.3f), map-frame ground truth (%.3f, %.3f)",
+                   estimated_position->x, estimated_position->y, truth.x, truth.y);
+    }
     return 3;
   }
   return 0;
