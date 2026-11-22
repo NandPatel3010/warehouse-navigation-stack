@@ -7,12 +7,14 @@ if [[ ! -r install/setup.bash ]]; then
 fi
 source install/setup.bash
 
-if [[ -n "$(git status --porcelain --untracked-files=normal -- src scripts docker .github \
-    ':(exclude)src/nav_benchmarks/results')" ]]; then
+workspace_changes="$(git status --porcelain --untracked-files=normal -- src scripts docker .github \
+    ':(exclude)src/nav_benchmarks/results')"
+if [[ -n "$workspace_changes" ]]; then
   printf '%s\n' 'Commit source and map changes before collecting benchmark results.' >&2
   exit 1
 fi
-export WAREHOUSE_GIT_COMMIT="$(git rev-parse HEAD)"
+WAREHOUSE_GIT_COMMIT="$(git rev-parse HEAD)"
+export WAREHOUSE_GIT_COMMIT
 export LC_ALL=C
 cpu="$(lscpu | awk -F: '/^Model name:/ {sub(/^[[:space:]]+/, "", $2); model=$2} END {print model}')"
 export WAREHOUSE_HARDWARE="$cpu | $(uname -srmo) | $(nproc) available CPUs | $(free -m | awk '/^Mem:/{print $2}') MiB memory"

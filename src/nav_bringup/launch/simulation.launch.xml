@@ -16,12 +16,12 @@
   <set_env name="WAREHOUSE_SEED" value="$(var seed)"/>
 
   <executable unless="$(var headless)"
-    cmd="gz sim -r &quot;$(find-pkg-share nav_sim_tools)/worlds/$(var world).sdf&quot;" output="screen"/>
+    cmd="gz sim -r $(find-pkg-share nav_sim_tools)/worlds/$(var world).sdf" output="screen"/>
   <executable if="$(var headless)"
-    cmd="gz sim -s -r --headless-rendering &quot;$(find-pkg-share nav_sim_tools)/worlds/$(var world).sdf&quot;" output="screen"/>
+    cmd="gz sim -s -r --headless-rendering $(find-pkg-share nav_sim_tools)/worlds/$(var world).sdf" output="screen"/>
 
   <node pkg="ros_gz_sim" exec="create" name="spawn_burger" output="screen"
-        args="-world $(var world) -name turtlebot3_burger -file &quot;$(find-pkg-share turtlebot3_gazebo)/models/turtlebot3_burger/model.sdf&quot; -x $(var spawn_x_m) -y $(var spawn_y_m) -z 0.11 -Y $(var spawn_yaw_rad)">
+        args="-world $(var world) -name turtlebot3_burger -file $(find-pkg-share turtlebot3_gazebo)/models/turtlebot3_burger/model.sdf -x $(var spawn_x_m) -y $(var spawn_y_m) -z 0.11 -Y $(var spawn_yaw_rad)">
     <param name="use_sim_time" value="true"/>
   </node>
 
@@ -42,14 +42,14 @@
   <node pkg="robot_state_publisher" exec="robot_state_publisher" name="robot_state_publisher">
     <param name="use_sim_time" value="true"/>
     <param name="robot_description" type="str"
-           value="$(command 'xacro &quot;$(find-pkg-share turtlebot3_description)/urdf/turtlebot3_burger.urdf&quot;')"/>
+           value="$(command 'xacro $(find-pkg-share turtlebot3_description)/urdf/turtlebot3_burger.urdf')"/>
   </node>
   <node pkg="robot_localization" exec="ekf_node" name="wheel_imu_ekf">
     <param from="$(find-pkg-share nav_bringup)/config/ekf.yaml"/>
     <remap from="odometry/filtered" to="/odom"/>
   </node>
   <node if="$(var rviz)" pkg="rviz2" exec="rviz2" name="rviz2" output="screen"
-        args="-d &quot;$(find-pkg-share nav_bringup)/config/warehouse.rviz&quot; -f $(var rviz_fixed_frame)">
+        args="-d $(find-pkg-share nav_bringup)/config/warehouse.rviz -f $(var rviz_fixed_frame)">
     <param name="use_sim_time" value="true"/>
   </node>
 </launch>
