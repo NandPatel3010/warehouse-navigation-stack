@@ -2,6 +2,11 @@ name: Headless Gazebo integration
 
 on:
   workflow_dispatch:
+    inputs:
+      benchmark:
+        description: Collect the four-profile navigation comparison on the generated warehouse map
+        type: boolean
+        default: false
   schedule:
     - cron: '23 5 * * *'
 
@@ -38,6 +43,19 @@ jobs:
           colcon test --packages-select nav_benchmarks --event-handlers console_direct+ \
             --return-code-on-test-failure
           colcon test-result --verbose
+      - name: Benchmark warehouse profiles
+        if: inputs.benchmark == true && !cancelled()
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: safe.directory
+          GIT_CONFIG_VALUE_0: ${{ github.workspace }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          apt-get install -y --no-install-recommends procps python3-matplotlib util-linux
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          bash scripts/benchmark_navigation.sh --geometry
+          python3 src/nav_benchmarks/analysis/plot.py build/benchmark-plots \
+            src/nav_benchmarks/results/navigation-warehouse_geometry.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -45,3 +63,5 @@ jobs:
           path: |
             log/
             build/nav_benchmarks/test_results/
+            build/benchmark-plots/
+            src/nav_benchmarks/results/*.csv

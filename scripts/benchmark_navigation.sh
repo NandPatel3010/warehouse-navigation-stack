@@ -3,17 +3,30 @@ set -eo pipefail
 cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
 source scripts/benchmark_common.sh
 
-if [[ $# != 3 ]]; then
-  printf '%s\n' 'usage: bash scripts/benchmark_navigation.sh MAP_WORLD_X_M MAP_WORLD_Y_M MAP_WORLD_YAW_RAD' >&2
+generate_fixtures
+routes="$workspace_dir/build/bench-fixtures/routes.csv"
+if [[ $# == 1 && "$1" == "--geometry" ]]; then
+  map_x=0
+  map_y=0
+  map_yaw=0
+  map_yaml="$workspace_dir/build/bench-fixtures/maps/warehouse_geometry.yaml"
+  output_name="navigation-warehouse_geometry"
+  # Keep the geometry benchmark short enough for a CI runner. Use the same
+  # central-aisle route with and without the props for each profile.
+  routes="$workspace_dir/build/bench-fixtures/geometry-routes.csv"
+  printf '%s\n' '0,1729,0.0,-4.2,1.57079632679,0.0,3.8,1.57079632679' > "$routes"
+elif [[ $# == 3 ]]; then
+  map_x="$1"
+  map_y="$2"
+  map_yaw="$3"
+  map_yaml="$workspace_dir/src/nav_benchmarks/maps/warehouse_slam.yaml"
+  output_name="navigation-warehouse"
+else
+  printf '%s\n' 'usage: bash scripts/benchmark_navigation.sh --geometry | MAP_WORLD_X_M MAP_WORLD_Y_M MAP_WORLD_YAW_RAD' >&2
   exit 1
 fi
-map_x="$1"
-map_y="$2"
-map_yaw="$3"
-map_yaml="$workspace_dir/src/nav_benchmarks/maps/warehouse_slam.yaml"
 [[ -s "$map_yaml" ]] || { printf 'Capture and commit %s first.\n' "$map_yaml" >&2; exit 1; }
 set_map_hash "$map_yaml"
-generate_fixtures
 results="$workspace_dir/src/nav_benchmarks/results"
 mkdir -p "$results"
 partial="$(mktemp "$results/.navigation-warehouse.XXXXXX")"
@@ -46,5 +59,5 @@ while IFS=, read -r route seed sx sy syaw gx gy gyaw; do
     fi
     stop_launch
   done
-done < "$workspace_dir/build/bench-fixtures/routes.csv"
-mv -- "$partial" "$results/navigation-warehouse.csv"
+done < "$routes"
+mv -- "$partial" "$results/$output_name.csv"

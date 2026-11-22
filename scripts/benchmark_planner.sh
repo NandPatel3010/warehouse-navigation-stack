@@ -16,13 +16,18 @@ if [[ "${1:-}" == "--smoke" ]]; then
   pairs=12
   repeats=2
   sweep=false
+elif [[ "${1:-}" == "--synthetic" && $# == 1 ]]; then
+  output_dir="$results"
+  maps_to_run=("$fixtures/synthetic_narrow.yaml" "$fixtures/synthetic_scattered.yaml"
+    "$fixtures/synthetic_maze.yaml" "$fixtures/warehouse_geometry.yaml")
+  pairs=60
 elif [[ $# == 0 ]]; then
   output_dir="$results"
   maps_to_run=("$maps/warehouse_slam.yaml" "$maps/maze_slam.yaml"
     "$fixtures/synthetic_narrow.yaml" "$fixtures/synthetic_scattered.yaml"
     "$fixtures/synthetic_maze.yaml")
 else
-  printf '%s\n' 'usage: bash scripts/benchmark_planner.sh [--smoke]' >&2
+  printf '%s\n' 'usage: bash scripts/benchmark_planner.sh [--smoke | --synthetic]' >&2
   exit 1
 fi
 generate_fixtures

@@ -1,6 +1,14 @@
 name: Jazzy build and test
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      benchmark:
+        description: Collect planner comparisons and plots for generated maps
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,6 +47,18 @@ jobs:
           GIT_CONFIG_VALUE_0: ${{ github.workspace }}
         run: bash scripts/benchmark_planner.sh --smoke
 
+      - name: Collect planner comparisons
+        if: inputs.benchmark == true
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: safe.directory
+          GIT_CONFIG_VALUE_0: ${{ github.workspace }}
+        run: |
+          apt-get install -y --no-install-recommends python3-matplotlib
+          bash scripts/benchmark_planner.sh --synthetic
+          python3 src/nav_benchmarks/analysis/plot.py build/benchmark-plots \
+            src/nav_benchmarks/results/planner-*.csv
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,3 +66,5 @@ jobs:
           path: |
             log/
             build/benchmark-ci/
+            build/benchmark-plots/
+            src/nav_benchmarks/results/*.csv
