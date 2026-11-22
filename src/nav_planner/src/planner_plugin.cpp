@@ -26,7 +26,7 @@ public:
       if (!node->has_parameter(full_key)) {
         node->declare_parameter(full_key, value);
       }
-      return node->get_parameter(full_key).get_value<decltype(value)>();
+      return node->get_parameter(full_key).template get_value<decltype(value)>();
     };
     options_.w_length = parameter("w_length", options_.w_length);
     options_.w_clearance = parameter("w_clearance", options_.w_clearance);
