@@ -6,6 +6,12 @@ amcl:
     global_frame_id: map
     scan_topic: /scan
     robot_model_type: nav2_amcl::DifferentialMotionModel
+    alpha1: 0.05
+    alpha2: 0.05
+    alpha3: 0.05
+    alpha4: 0.05
+    laser_model_type: likelihood_field_prob
+    do_beamskip: true
     set_initial_pose: true
     min_particles: 500
     max_particles: 2000
