@@ -282,9 +282,8 @@ int run(const Route &route, const std::string &output) {
       << route.registration.yaw_rad << ',' << route.timeout_s << ',' << success << ',' << status
       << ',' << goal_observed << ',' << terminal_error_m << ',' << elapsed;
   observations.report(out);
-  RCLCPP_INFO(node->get_logger(),
-              "Route %s: %s, ground-truth pose (%.3f, %.3f), goal error %.3f m", route.id.c_str(),
-              status.c_str(), terminal_world.x, terminal_world.y, terminal_error_m);
+  RCLCPP_INFO(node->get_logger(), "Route %s: %s, ground-truth goal error %.3f m", route.id.c_str(),
+              status.c_str(), terminal_error_m);
   if (route.id == "smoke" && (!success || !goal_observed || !observations.measured())) {
     return 2;
   }
