@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nav_bringup</name>
+  <version>0.0.1</version>
+  <description>Launch and configuration for the warehouse navigation workspace.</description>
+  <maintainer email="97367074+NandPatel3010@users.noreply.github.com">Nand Patel</maintainer>
+  <license>UNLICENSED</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
