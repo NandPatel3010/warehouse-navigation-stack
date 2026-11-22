@@ -84,13 +84,13 @@ private:
   }
 
   void position(const Box &box, double x, double y, gz::sim::EntityComponentManager &ecm) const {
-    const gz::sim::Model model(world_.ModelByName(ecm, std::string(box.name)));
+    gz::sim::Model model(world_.ModelByName(ecm, std::string(box.name)));
     if (model.Valid(ecm)) {
       model.SetWorldPoseCmd(ecm, gz::math::Pose3d(x, y, box.height_m * 0.5, 0, 0, 0));
     }
   }
 
-  void publish(std::string_view name, const gz::transport::Node::Publisher &publisher,
+  void publish(std::string_view name, gz::transport::Node::Publisher &publisher,
                const gz::sim::UpdateInfo &info, const gz::sim::EntityComponentManager &ecm) const {
     const auto entity = world_.ModelByName(ecm, std::string(name));
     if (entity == gz::sim::kNullEntity) {
