@@ -179,8 +179,8 @@ Command compute(const std::vector<Point> &path, double goal_yaw_rad, Pose robot,
 
   // Follow the near leg of a bend when the usual pursuit arc cuts across it.
   if (goal_distance_m > o.goal_position_tolerance_m) {
-    const auto near =
-        selectLookahead(path, robot.position, target.segment, lookahead_m * 0.5, o.max_path_search_m);
+    const auto near = selectLookahead(path, robot.position, target.segment, lookahead_m * 0.5,
+                                      o.max_path_search_m);
     const auto desired = pursue(near);
     const auto tight =
         limit({desired.linear_m_s * factor, desired.angular_rad_s * factor}, measured, dt_s, o);
