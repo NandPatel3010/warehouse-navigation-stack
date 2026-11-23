@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include <geometry_msgs/msg/pose_with_covariance_stamped.hpp>
 #include <nav2_msgs/action/navigate_to_pose.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include <nav_msgs/msg/path.hpp>
@@ -193,18 +194,36 @@ private:
 
 int run(const Route &route, const std::string &output) {
   std::optional<Point> estimated_position;
+  std::optional<Point> filtered_position;
   auto node = rclcpp::Node::make_shared(
       "warehouse_route_runner",
       rclcpp::NodeOptions().parameter_overrides({rclcpp::Parameter("use_sim_time", true)}));
   auto client = rclcpp_action::create_client<Action>(node, "navigate_to_pose");
   auto trigger = node->create_publisher<std_msgs::msg::Bool>("/warehouse/start_dynamics", 1);
+  const auto odom_sub = node->create_subscription<Odom>(
+      "/odom", rclcpp::SensorDataQoS(), [&](Odom::ConstSharedPtr msg) {
+        const auto &position = msg->pose.pose.position;
+        filtered_position = Point{position.x, position.y};
+      });
+  const auto amcl_sub = node->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
+      "/amcl_pose", rclcpp::QoS(1).transient_local(),
+      [&](geometry_msgs::msg::PoseWithCovarianceStamped::ConstSharedPtr msg) {
+        if (route.id == "dynamic_smoke") {
+          const auto &position = msg->pose.pose.position;
+          RCLCPP_INFO_THROTTLE(
+              node->get_logger(), *node->get_clock(), 2000,
+              "AMCL update %.2f s: (%.2f, %.2f), variance (%.3f, %.3f)",
+              rclcpp::Time(msg->header.stamp).seconds(), position.x, position.y,
+              msg->pose.covariance[0], msg->pose.covariance[7]);
+        }
+      });
   Observations observations(node, route);
   waitForActive(node, "/bt_navigator");
   if (!client->wait_for_action_server(10s)) {
     throw std::runtime_error("NavigateToPose action is unavailable");
   }
   const auto ready_deadline = SteadyClock::now() + 20s;
-  while (!(observations.ready(route.dynamic) &&
+  while (!(filtered_position && observations.ready(route.dynamic) &&
            (!route.dynamic || trigger->get_subscription_count() > 0))) {
     if (!rclcpp::ok() || SteadyClock::now() >= ready_deadline) {
       throw std::runtime_error("Robot ground truth, LiDAR, or dynamics never became ready");
@@ -222,6 +241,9 @@ int run(const Route &route, const std::string &output) {
   goal.behavior_tree = route.tree;
   observations.begin();
   const auto began = node->now();
+  const Point odom_start = *filtered_position;
+  const Registration odom_to_world{route.start, route.start_yaw};
+  double next_trace_s = 0.0;
   rclcpp_action::Client<Action>::SendGoalOptions goal_options;
   goal_options.feedback_callback = [&](auto, const auto &feedback) {
     const auto &position = feedback->current_pose.pose.position;
@@ -247,6 +269,17 @@ int run(const Route &route, const std::string &output) {
         rclcpp::FutureReturnCode::SUCCESS) {
       ready = true;
       break;
+    }
+    const double elapsed = (node->now() - began).seconds();
+    if (route.id == "dynamic_smoke" && elapsed >= next_trace_s && estimated_position) {
+      next_trace_s = elapsed + 2.0;
+      const Point odom_world = odom_to_world.toMap(
+          {filtered_position->x - odom_start.x, filtered_position->y - odom_start.y});
+      const Point truth = observations.position();
+      RCLCPP_INFO(node->get_logger(),
+                  "Detour trace %.2f s: Nav2 (%.2f, %.2f), odom (%.2f, %.2f), truth (%.2f, %.2f)",
+                  node->now().seconds(), estimated_position->x, estimated_position->y,
+                  odom_world.x, odom_world.y, truth.x, truth.y);
     }
   }
   const double elapsed = (node->now() - began).seconds();
