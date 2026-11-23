@@ -10,13 +10,8 @@ amcl:
     alpha2: 0.05
     alpha3: 0.05
     alpha4: 0.05
-    # Model short returns from uncharted props separately from mapped walls.
-    laser_model_type: beam
-    laser_max_range: -1.0
-    z_hit: 0.60
-    z_short: 0.25
-    z_max: 0.05
-    z_rand: 0.10
+    laser_model_type: likelihood_field_prob
+    do_beamskip: true
     set_initial_pose: true
     min_particles: 500
     max_particles: 2000
@@ -106,11 +101,11 @@ controller_server:
       goal_yaw_tolerance_rad: 0.20
       rotate_threshold_rad: 0.85
       heading_gain_per_s: 2.0
-      collision_horizon_s: 1.0
+      collision_horizon_s: 1.5
       collision_step_s: 0.05
       collision_slowdown_factor: 0.5
       max_path_search_m: 2.0
-      footprint_radius_m: 0.125
+      footprint_radius_m: 0.145
       transform_timeout_s: 0.10
 
 global_costmap:
@@ -142,8 +137,8 @@ global_costmap:
           raytrace_max_range: 3.5
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        inflation_radius: 0.45
-        cost_scaling_factor: 5.0
+        inflation_radius: 0.55
+        cost_scaling_factor: 3.0
 
 local_costmap:
   local_costmap:
