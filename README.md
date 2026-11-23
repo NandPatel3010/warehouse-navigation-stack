@@ -39,6 +39,12 @@ includes run times, replans, and Gazebo footprint-overlap measurements. [Source 
 
 ![Goal completion and footprint overlap by Nav2 profile and obstacle mode](docs/plots/navigation-warehouse_geometry.png)
 
+## Automated verification
+
+- Jazzy formatting, build, 17 tests, and planner smoke benchmark passed. [CI run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45104542668)
+- Gazebo sensor and static navigation tests passed. The moving-obstacle detour failed because
+  Nav2 reported success while Gazebo placed the robot 3.465 m from the goal. [Gazebo run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45104423824)
+
 ```mermaid
 flowchart TD
   Sim["Gazebo Harmonic and stock TurtleBot3"] -->|clock, scan, IMU, wheel odometry| Bridge["ros_gz"]
