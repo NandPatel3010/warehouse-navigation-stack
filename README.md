@@ -2,13 +2,42 @@
 
 A simulated TurtleBot3 Burger navigates a Gazebo warehouse with a clearance-weighted A* global planner and a Pure Pursuit controller. Both algorithms are C++17 libraries with Nav2 plugin adapters. The workspace includes mapping and localization configuration, generated scenes, and paired benchmark runners for comparison against NavFn, Smac 2D, DWB, and Regulated Pure Pursuit.
 
-| Benchmark | Results |
-|---|---|
-| Offline planner comparison and weight sweep | TBD |
-| Warehouse navigation with static and dynamic obstacles | TBD |
+## Offline planner results
 
-Gazebo and RViz2 demonstration GIF: **TBD**. The [benchmark report](docs/BENCHMARKS.md)
-explains which CSVs are needed to verify results.
+On a GitHub Actions Ubuntu 24.04 runner, the Warehouse planner returned a path for all **720**
+requests across four generated maps. Each map used 60 seeded start–goal pairs and three repeats.
+This table reports end-to-end `ComputePathToPose` latency for the three main planner plugins.
+
+| Generated map | Warehouse success | Warehouse p95 | NavFn p95 | Smac 2D p95 |
+|---|---:|---:|---:|---:|
+| Narrow aisles | 180/180 | 3.467 ms | 1.462 ms | 4.907 ms |
+| Scattered obstacles | 180/180 | 3.160 ms | 1.951 ms | 4.512 ms |
+| Maze | 180/180 | 11.027 ms | 2.035 ms | 12.019 ms |
+| Warehouse geometry | 180/180 | 3.982 ms | 1.754 ms | 4.821 ms |
+
+NavFn succeeded on 141 of 180 maze requests. Latency includes completed failures. The
+[benchmark report](docs/BENCHMARKS.md) includes path quality, the clearance and smoothing sweeps,
+and the [raw measurements](src/nav_benchmarks/results/). [Source workflow run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45102209698)
+
+![Warehouse-geometry path length, clearance, and turning by planner](docs/plots/planner-warehouse_geometry.png)
+
+## Gazebo navigation results
+
+Four Nav2 planner/controller profiles ran the same central-aisle route twice on the generated
+warehouse map, once with the props parked and once with them active. A trial counted as reached
+only if Nav2 reported success and Gazebo ground truth ended within 0.30 m of the goal.
+
+| Nav2 profile | Props parked | Props active | Active-prop goal error |
+|---|---|---|---:|
+| NavFn / DWB | Reached | Missed | 3.417 m |
+| Warehouse / DWB | Reached | Missed | 3.218 m |
+| Warehouse / Pure Pursuit | Reached | Missed | 3.259 m |
+| Warehouse / Regulated Pure Pursuit | Reached | Missed | 3.285 m |
+
+These eight trials used commit `0e26345`. The [comparison CSV](src/nav_benchmarks/results/navigation-warehouse_geometry.csv)
+includes run times, replans, and Gazebo footprint-overlap measurements. [Source workflow run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45102178197)
+
+![Goal completion and footprint overlap by Nav2 profile and obstacle mode](docs/plots/navigation-warehouse_geometry.png)
 
 ```mermaid
 flowchart TD
