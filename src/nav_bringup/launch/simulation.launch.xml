@@ -11,6 +11,7 @@
   <arg name="seed" default="42"/>
 
   <set_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share turtlebot3_gazebo)/models:$(env GZ_SIM_RESOURCE_PATH '')"/>
+  <set_env name="GZ_SIM_SYSTEM_PLUGIN_PATH" value="$(find-pkg-prefix nav_sim_tools)/lib:$(env GZ_SIM_SYSTEM_PLUGIN_PATH '')"/>
   <set_env name="WAREHOUSE_DYNAMIC" value="$(var dynamic)"/>
   <set_env name="WAREHOUSE_DYNAMIC_AUTOSTART" value="$(var dynamic_autostart)"/>
   <set_env name="WAREHOUSE_SEED" value="$(var seed)"/>

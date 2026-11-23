@@ -38,7 +38,13 @@ for map_yaml in "${maps_to_run[@]}"; do
     exit 1
   fi
 done
+domain_id="$ROS_DOMAIN_ID"
 for map_yaml in "${maps_to_run[@]}"; do
+  export ROS_DOMAIN_ID="$domain_id"
+  # Keep each new stack separate from discovery traffic from the previous map.
+  if [[ -z "${WAREHOUSE_BENCH_DOMAIN_ID:-}" ]]; then
+    domain_id=$((domain_id + 1))
+  fi
   map_id="$(basename "$map_yaml" .yaml)"
   set_map_hash "$map_yaml"
   start_launch "log/benchmark/planner-$map_id.log" nav_bringup offline_planner.launch.xml \

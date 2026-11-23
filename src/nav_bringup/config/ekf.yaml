@@ -15,6 +15,7 @@ wheel_imu_ekf:
                    true, true, false, false, false, false,
                    false, false, false]
     imu0: /imu
-    imu0_config: [false, false, false, false, false, false,
+    imu0_config: [false, false, false, false, false, true,
                   false, false, false, false, false, true,
                   false, false, false]
+    imu0_relative: true

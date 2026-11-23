@@ -56,8 +56,15 @@ jobs:
         run: |
           apt-get install -y --no-install-recommends python3-matplotlib
           bash scripts/benchmark_planner.sh --synthetic
-          python3 src/nav_benchmarks/analysis/plot.py build/benchmark-plots \
-            src/nav_benchmarks/results/planner-*.csv
+
+      - name: Plot completed planner comparisons
+        if: inputs.benchmark == true && !cancelled()
+        run: |
+          shopt -s nullglob
+          results=(src/nav_benchmarks/results/planner-*.csv)
+          if (( ${#results[@]} )); then
+            python3 src/nav_benchmarks/analysis/plot.py build/benchmark-plots "${results[@]}"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
