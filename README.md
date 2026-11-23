@@ -23,27 +23,32 @@ and the [raw measurements](src/nav_benchmarks/results/). [Source workflow run](h
 
 ## Gazebo navigation results
 
-Four Nav2 planner/controller profiles ran the same central-aisle route twice on the generated
-warehouse map, once with the props parked and once with them active. A trial counted as reached
-only if Nav2 reported success and Gazebo ground truth ended within 0.30 m of the goal.
+Four Nav2 planner/controller profiles ran the same central-aisle route with the props parked
+and active. A trial counted as reached when Nav2 reported success and Gazebo measured the
+robot within 0.30 m of the goal.
 
-| Nav2 profile | Props parked | Props active | Active-prop goal error |
-|---|---|---|---:|
-| NavFn / DWB | Reached | Missed | 3.417 m |
-| Warehouse / DWB | Reached | Missed | 3.218 m |
-| Warehouse / Pure Pursuit | Reached | Missed | 3.259 m |
-| Warehouse / Regulated Pure Pursuit | Reached | Missed | 3.285 m |
+| Nav2 profile | Props parked | Props active | Active-prop goal error | Active-prop overlaps |
+|---|---|---|---:|---:|
+| NavFn / DWB | Reached | Missed | 3.610 m | 0 |
+| Warehouse / DWB | Reached | Reached | 0.123 m | 1 |
+| Warehouse / Pure Pursuit | Reached | Transform failure | 7.673 m | 0 |
+| Warehouse / Regulated Pure Pursuit | Transform failure | Reached | 0.127 m | 0 |
 
-These eight trials used commit `0e26345`. The [comparison CSV](src/nav_benchmarks/results/navigation-warehouse_geometry.csv)
-includes run times, replans, and Gazebo footprint-overlap measurements. [Source workflow run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45102178197)
+These eight trials used commit `0827fa8`. The workflow artifact includes the raw CSV, benchmark
+plot, and per-trial logs. [Workflow and artifacts](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45221157130#artifacts)
 
-![Goal completion and footprint overlap by Nav2 profile and obstacle mode](docs/plots/navigation-warehouse_geometry.png)
+The plot below shows the original benchmark at commit `0e26345`, when all four active-prop trials
+missed their goals. [Original CSV](src/nav_benchmarks/results/navigation-warehouse_geometry.csv)
+
+![Original Gazebo benchmark showing goal completion and footprint overlap by profile](docs/plots/navigation-warehouse_geometry.png)
 
 ## Automated verification
 
-- Jazzy formatting, build, 17 tests, and planner smoke benchmark passed. [CI run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45104542668)
-- Gazebo sensor and static navigation tests passed. The moving-obstacle detour failed because
-  Nav2 reported success while Gazebo placed the robot 3.465 m from the goal. [Gazebo run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45104423824)
+- Jazzy formatting, build, 17 tests, and the planner smoke benchmark passed in the recorded baseline. [CI run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45104542668)
+- With LiDAR obstacle marking enabled in both costmaps, the static navigation and sensor tests passed.
+  The Pure Pursuit detour stopped short after rejecting an arc that intersected an obstacle. [Gazebo run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45221157130)
+- An experiment with a larger planning footprint also passed the static and sensor tests. The detour
+  timed out 4.355 m from the goal, and all four active-prop benchmark trials missed their goals. [Wider-footprint run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45223492976)
 
 ```mermaid
 flowchart TD

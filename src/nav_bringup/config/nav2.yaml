@@ -114,8 +114,8 @@ global_costmap:
       use_sim_time: true
       global_frame: map
       robot_base_frame: base_footprint
-      # Allow for map-to-scan alignment error when routing between obstacles.
-      robot_radius: 0.21
+      # Leave enough room for WarehousePP's swept footprint at corners.
+      robot_radius: 0.155
       footprint_padding: 0.01
       resolution: 0.05
       track_unknown_space: true
