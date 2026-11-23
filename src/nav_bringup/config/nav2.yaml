@@ -130,6 +130,8 @@ global_costmap:
         scan:
           topic: /scan
           data_type: LaserScan
+          # Filtered in the costmap frame, where the LiDAR is above z=0.
+          max_obstacle_height: 2.0
           marking: true
           clearing: true
           inf_is_valid: true
@@ -161,6 +163,7 @@ local_costmap:
         scan:
           topic: /scan
           data_type: LaserScan
+          max_obstacle_height: 2.0
           marking: true
           clearing: true
           inf_is_valid: true
