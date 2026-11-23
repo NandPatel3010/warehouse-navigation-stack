@@ -60,6 +60,19 @@ TEST(Controller, RejectsACollisionOnTheProjectedCommandArc) {
   EXPECT_EQ(blocked.velocity.angular_rad_s, 0);
 }
 
+TEST(Controller, FollowsTheNearLegWhenThePursuitArcCutsACorner) {
+  Options options;
+  options.min_lookahead_m = options.max_lookahead_m = 0.32;
+  options.collision_horizon_s = 1.5;
+  const auto result = compute({{0, 0}, {0.16, 0}, {0.16, 0.5}}, 0, {{0, 0}, 0}, {}, 0, 1,
+                              options, [](const Pose &pose) {
+                                return pose.position.x < 0.13 && pose.position.y > 0.02;
+                              });
+  EXPECT_FALSE(result.blocked);
+  EXPECT_GT(result.velocity.linear_m_s, 0);
+  EXPECT_DOUBLE_EQ(result.velocity.angular_rad_s, 0);
+}
+
 TEST(Controller, IntegratesUnicycleArc) {
   const double half_turn = std::acos(-1.0) / 2;
   const auto pose = advance({{0, 0}, 0}, {1, 1}, half_turn);

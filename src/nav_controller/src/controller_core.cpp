@@ -140,19 +140,21 @@ Command compute(const std::vector<Point> &path, double goal_yaw_rad, Pose robot,
                                         o.min_lookahead_m, o.max_lookahead_m);
   const auto target =
       selectLookahead(path, robot.position, first_segment, lookahead_m, o.max_path_search_m);
-  const double dx = target.point.x - robot.position.x;
-  const double dy = target.point.y - robot.position.y;
   const double goal_distance_m = distance(path.back(), robot.position);
-  const double heading_error = angle(std::atan2(dy, dx) - robot.yaw_rad);
-  Velocity desired{};
-  if (goal_distance_m <= o.goal_position_tolerance_m) {
-    const double error = angle(goal_yaw_rad - robot.yaw_rad);
-    if (std::abs(error) > o.goal_yaw_tolerance_rad) {
-      desired.angular_rad_s = o.heading_gain_per_s * error;
+  const auto pursue = [&](const Target &carrot) -> Velocity {
+    if (goal_distance_m <= o.goal_position_tolerance_m) {
+      const double error = angle(goal_yaw_rad - robot.yaw_rad);
+      if (std::abs(error) > o.goal_yaw_tolerance_rad) {
+        return {0.0, o.heading_gain_per_s * error};
+      }
+      return {};
     }
-  } else if (std::abs(heading_error) >= o.rotate_threshold_rad) {
-    desired.angular_rad_s = o.heading_gain_per_s * heading_error;
-  } else {
+    const double dx = carrot.point.x - robot.position.x;
+    const double dy = carrot.point.y - robot.position.y;
+    const double heading_error = angle(std::atan2(dy, dx) - robot.yaw_rad);
+    if (std::abs(heading_error) >= o.rotate_threshold_rad) {
+      return {0.0, o.heading_gain_per_s * heading_error};
+    }
     const double length_squared = dx * dx + dy * dy;
     const double lateral = -std::sin(robot.yaw_rad) * dx + std::cos(robot.yaw_rad) * dy;
     const double curvature = length_squared > kEpsilon ? 2.0 * lateral / length_squared : 0.0;
@@ -160,11 +162,11 @@ Command compute(const std::vector<Point> &path, double goal_yaw_rad, Pose robot,
         std::sqrt(o.max_lateral_accel_m_s2 / std::max(kEpsilon, std::abs(curvature)));
     const double angular_speed = o.max_angular_rad_s / std::max(kEpsilon, std::abs(curvature));
     const double goal_scale =
-        std::min(1.0, std::max(goal_distance_m, target.remaining_m) / o.goal_slowdown_m);
-    desired.linear_m_s = std::min({o.max_linear_m_s * goal_scale, curvature_speed, angular_speed});
-    desired.angular_rad_s = desired.linear_m_s * curvature;
-  }
-  const auto command = limit(desired, measured, dt_s, o);
+        std::min(1.0, std::max(goal_distance_m, carrot.remaining_m) / o.goal_slowdown_m);
+    const double speed = std::min({o.max_linear_m_s * goal_scale, curvature_speed, angular_speed});
+    return {speed, speed * curvature};
+  };
+  const auto command = limit(pursue(target), measured, dt_s, o);
   if (arcIsClear(robot, command, o, in_collision)) {
     return {command, target.segment, false};
   }
@@ -173,6 +175,18 @@ Command compute(const std::vector<Point> &path, double goal_yaw_rad, Pose robot,
       limit({command.linear_m_s * factor, command.angular_rad_s * factor}, measured, dt_s, o);
   if (arcIsClear(robot, slow, o, in_collision)) {
     return {slow, target.segment, false};
+  }
+
+  // Follow the near leg of a bend when the usual pursuit arc cuts across it.
+  if (goal_distance_m > o.goal_position_tolerance_m) {
+    const auto near =
+        selectLookahead(path, robot.position, target.segment, lookahead_m * 0.5, o.max_path_search_m);
+    const auto desired = pursue(near);
+    const auto tight =
+        limit({desired.linear_m_s * factor, desired.angular_rad_s * factor}, measured, dt_s, o);
+    if (arcIsClear(robot, tight, o, in_collision)) {
+      return {tight, near.segment, false};
+    }
   }
   return {{0.0, 0.0}, target.segment, true};
 }
