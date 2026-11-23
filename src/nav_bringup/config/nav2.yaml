@@ -10,8 +10,13 @@ amcl:
     alpha2: 0.05
     alpha3: 0.05
     alpha4: 0.05
-    laser_model_type: likelihood_field_prob
-    do_beamskip: true
+    # Model short returns from uncharted props separately from mapped walls.
+    laser_model_type: beam
+    laser_max_range: -1.0
+    z_hit: 0.60
+    z_short: 0.25
+    z_max: 0.05
+    z_rand: 0.10
     set_initial_pose: true
     min_particles: 500
     max_particles: 2000
