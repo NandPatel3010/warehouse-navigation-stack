@@ -31,6 +31,8 @@ results="$workspace_dir/src/nav_benchmarks/results"
 mkdir -p "$results"
 partial="$(mktemp "$results/.navigation-warehouse.XXXXXX")"
 trees="$(ros2 pkg prefix --share nav_bringup)/behavior_trees"
+domain_base="$ROS_DOMAIN_ID"
+trial=0
 
 while IFS=, read -r route seed sx sy syaw gx gy gyaw; do
   [[ "$route" != "route_id" ]] || continue
@@ -45,6 +47,11 @@ while IFS=, read -r route seed sx sy syaw gx gy gyaw; do
     combination=$(((offset + route) % 8))
     profile="${profiles[combination / 2]}"
     dynamic="${modes[combination % 2]}"
+    # Isolate ROS clock and transform topics between simulator launches.
+    if [[ -z "${WAREHOUSE_BENCH_DOMAIN_ID:-}" ]]; then
+      export ROS_DOMAIN_ID="$((30 + (domain_base - 30 + trial) % 70))"
+    fi
+    trial=$((trial + 1))
     export GZ_PARTITION="warehouse-bench-$$-$route-$combination"
     start_launch "log/benchmark/nav-$route-$profile-$dynamic.log" nav_bringup navigation.launch.xml \
       "map:=$map_yaml" world:=warehouse headless:=true rviz:=false \

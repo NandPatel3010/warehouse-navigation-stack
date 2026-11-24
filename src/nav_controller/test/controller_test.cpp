@@ -72,6 +72,15 @@ TEST(Controller, FollowsTheNearLegWhenThePursuitArcCutsACorner) {
   EXPECT_DOUBLE_EQ(result.velocity.angular_rad_s, 0);
 }
 
+TEST(Controller, TurnsTowardThePathWhenForwardArcsAreBlocked) {
+  const Options options;
+  const auto result = compute({{0, 0}, {1, 0.5}}, 0, {{0, 0}, 0}, {}, 0, 1, options,
+                              [](const Pose &pose) { return pose.position.x > 0.04; });
+  EXPECT_FALSE(result.blocked);
+  EXPECT_DOUBLE_EQ(result.velocity.linear_m_s, 0.0);
+  EXPECT_GT(result.velocity.angular_rad_s, 0.0);
+}
+
 TEST(Controller, IntegratesUnicycleArc) {
   const double half_turn = std::acos(-1.0) / 2;
   const auto pose = advance({{0, 0}, 0}, {1, 1}, half_turn);

@@ -187,6 +187,18 @@ Command compute(const std::vector<Point> &path, double goal_yaw_rad, Pose robot,
     if (arcIsClear(robot, tight, o, in_collision)) {
       return {tight, near.segment, false};
     }
+
+    // Align with the near leg before translating into a tight turn.
+    const double dx = near.point.x - robot.position.x;
+    const double dy = near.point.y - robot.position.y;
+    const double error = angle(std::atan2(dy, dx) - robot.yaw_rad);
+    constexpr double alignment_tolerance_rad = 0.10;
+    if (std::hypot(dx, dy) > kEpsilon && std::abs(error) > alignment_tolerance_rad) {
+      const auto pivot = limit({0.0, o.heading_gain_per_s * error}, measured, dt_s, o);
+      if (arcIsClear(robot, pivot, o, in_collision)) {
+        return {pivot, near.segment, false};
+      }
+    }
   }
   return {{0.0, 0.0}, target.segment, true};
 }
