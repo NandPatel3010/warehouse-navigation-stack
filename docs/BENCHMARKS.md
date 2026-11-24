@@ -69,12 +69,11 @@ and is excluded from the full surveyed-map benchmark.
 
 ## Results
 
-The [planner run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45102209698)
-and [Gazebo comparison](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45102178197)
-used commit `0e26345`. The Gazebo profile comparison completed even though the separate
-moving-obstacle integration test failed. Each of the eight conditions has one trial, so the
-table describes this route only. An overlap is a simulated footprint intersecting obstacle
-geometry.
+The planner results use commit `0e26345`. [Planner workflow](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45102209698)
+
+The Gazebo profile comparison uses commit `e69ec2a`. Each of the eight conditions has one
+trial on the same route. An overlap is a simulated footprint intersecting obstacle geometry.
+[Gazebo workflow](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45313414349)
 
 <!-- BENCHMARK_RESULTS_BEGIN -->
 
@@ -142,14 +141,14 @@ Warehouse p95 latency was higher than NavFn.
 
 | Profile | Dynamic props | Reached goal | Runs with overlap | Mean time to goal s | Mean distance m | Mean RMS cross-track cm | Max cross-track cm | Mean replans | Min footprint clearance m |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| navfn_dwb | Off | 1/1 | 0/1 | 37.175 | 7.899 | 3.237 | 4.514 | 37.000 | 0.394 |
-| navfn_dwb | On | 0/1 | 1/1 | TBD | 6.018 | 184.729 | 345.079 | 51.000 | -0.087 |
-| warehouse_dwb | Off | 1/1 | 0/1 | 39.407 | 7.895 | 1.541 | 2.749 | 39.000 | 0.394 |
-| warehouse_dwb | On | 0/1 | 1/1 | TBD | 5.018 | 167.431 | 321.819 | 49.000 | -0.087 |
-| warehouse_pp | Off | 1/1 | 0/1 | 38.176 | 7.885 | 1.521 | 2.440 | 38.000 | 0.394 |
-| warehouse_pp | On | 0/1 | 1/1 | TBD | 6.655 | 233.468 | 326.704 | 96.000 | -0.087 |
-| warehouse_rpp | Off | 1/1 | 0/1 | 37.622 | 7.890 | 1.853 | 2.746 | 37.000 | 0.394 |
-| warehouse_rpp | On | 0/1 | 1/1 | TBD | 6.649 | 234.657 | 332.171 | 81.000 | -0.087 |
+| navfn_dwb | Off | 1/1 | 0/1 | 37.274 | 7.894 | 2.884 | 4.731 | 46.000 | 0.394 |
+| navfn_dwb | On | 0/1 | 0/1 | TBD | 4.843 | 7.504 | 12.683 | 101.000 | 0.036 |
+| warehouse_dwb | Off | 1/1 | 0/1 | 39.364 | 7.894 | 1.951 | 2.904 | 49.000 | 0.395 |
+| warehouse_dwb | On | 0/1 | 0/1 | TBD | 4.988 | 6.493 | 11.704 | 98.000 | 0.090 |
+| warehouse_pp | Off | 1/1 | 0/1 | 38.223 | 7.891 | 1.584 | 2.460 | 45.000 | 0.394 |
+| warehouse_pp | On | 1/1 | 0/1 | 41.989 | 8.336 | 1.948 | 6.087 | 51.000 | 0.060 |
+| warehouse_rpp | Off | 1/1 | 0/1 | 37.527 | 7.886 | 1.422 | 2.469 | 45.000 | 0.394 |
+| warehouse_rpp | On | 1/1 | 0/1 | 39.864 | 8.287 | 1.847 | 8.562 | 49.000 | 0.047 |
 
 <!-- BENCHMARK_RESULTS_END -->
 
