@@ -2,6 +2,34 @@
 
 A simulated TurtleBot3 Burger navigates a Gazebo warehouse with a clearance-weighted A* global planner and a Pure Pursuit controller. Both algorithms are C++17 libraries with Nav2 plugin adapters. The workspace includes mapping and localization configuration, generated scenes, and paired benchmark runners for comparison against NavFn, Smac 2D, DWB, and Regulated Pure Pursuit.
 
+## Run the demo
+
+Use Ubuntu 24.04 or Ubuntu 24.04 in WSL with ROS 2 Jazzy Desktop installed. Clone the
+repository and build from the workspace root.
+
+```bash
+git clone https://github.com/NandPatel3010/warehouse-navigation-stack.git
+cd warehouse-navigation-stack
+bash scripts/install_dependencies.sh
+bash scripts/check.sh
+bash scripts/demo.sh
+```
+
+The demo launches Gazebo and RViz2 with a map generated from the warehouse geometry. In RViz2,
+use **Nav2 Goal** to select a free spot and drag to set the final heading. Watch the global path
+and the controller's projected arc as the robot moves. Add `dynamic:=true` to enable the moving
+props.
+
+| Launch argument | Global planner | Local controller |
+|---|---|---|
+| `profile:=warehouse_pp` (demo default) | Warehouse A* | Custom Pure Pursuit |
+| `profile:=navfn_dwb` | NavFn | DWB |
+| `profile:=warehouse_dwb` | Warehouse A* | DWB |
+| `profile:=warehouse_rpp` | Warehouse A* | Regulated Pure Pursuit |
+
+Run the [headless integration tests](#development-container-and-wslg) to reproduce the automated
+moving-obstacle detour.
+
 ## Offline planner results
 
 On a GitHub Actions Ubuntu 24.04 runner, the Warehouse planner returned a path for all **720**
@@ -15,7 +43,10 @@ This table reports end-to-end `ComputePathToPose` latency for the three main pla
 | Maze | 180/180 | 11.027 ms | 2.035 ms | 12.019 ms |
 | Warehouse geometry | 180/180 | 3.982 ms | 1.754 ms | 4.821 ms |
 
-NavFn succeeded on 141 of 180 maze requests. Latency includes completed failures. The
+NavFn succeeded on 141 of 180 maze requests and had lower p95 latency on all four maps. On
+the warehouse map, the custom planner averaged **1.142 rad of total heading change** per
+successful path, compared with **6.864 rad** for NavFn and **2.487 rad** for Smac 2D. Latency
+includes completed failures. The
 [benchmark report](docs/BENCHMARKS.md) includes path quality, the clearance and smoothing sweeps,
 and the [raw measurements](src/nav_benchmarks/results/). [Source workflow run](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45102209698)
 
@@ -34,10 +65,25 @@ robot within 0.30 m of the goal.
 | Warehouse / Pure Pursuit | Reached | Reached | 0.094 m | 0 |
 | Warehouse / Regulated Pure Pursuit | Reached | Reached | 0.126 m | 0 |
 
-These eight trials used commit `e69ec2a`. The benchmark measured one trial per profile and
+In the active-prop trial, the custom controller traveled **8.336 m** in **41.989 simulation
+seconds** with **1.948 cm RMS cross-track error**. These eight trials used commit `e69ec2a`. The benchmark measured one trial per profile and
 obstacle setting on the same route. [Raw CSV](src/nav_benchmarks/results/navigation-warehouse_geometry.csv) · [Workflow logs](https://github.com/NandPatel3010/warehouse-navigation-stack/actions/runs/45313414349)
 
 ![Gazebo goal completion and footprint overlap by navigation profile](docs/plots/navigation-warehouse_geometry.png)
+
+## Reproduce the benchmarks
+
+After building the workspace, run these scripts from the repository root. Commit any source
+and map changes first so the CSV files can identify the revision being measured.
+
+```bash
+bash scripts/benchmark_planner.sh --synthetic
+bash scripts/benchmark_navigation.sh --geometry
+```
+
+Both scripts generate their map fixtures and save results under
+[`src/nav_benchmarks/results/`](src/nav_benchmarks/results/). See the
+[benchmark methodology](docs/BENCHMARKS.md) for the test inputs, metrics, and plotting commands.
 
 ## Automated verification
 
@@ -56,21 +102,7 @@ flowchart TD
   Sim -->|evaluation poses| Bench["Benchmark runners"]
 ```
 
-## Native quick start
-
-Use Ubuntu 24.04 in WSL with ROS 2 Jazzy desktop installed. From the workspace root:
-
-```bash
-bash scripts/install_dependencies.sh && bash scripts/check.sh && bash scripts/demo.sh
-```
-
-The source archive includes a Git bundle. Use `git clone warehouse_nav_ws.bundle warehouse_nav_ws`
-in an empty parent directory to retain the commit history for benchmarks.
-
-Click **Nav2 Goal** in RViz2 to set a goal on the geometry fixture. The demo defaults to
-the two custom plugins. Use `bash scripts/demo.sh profile:=navfn_dwb` for the baseline,
-or `bash scripts/demo.sh dynamic:=true` to enable the moving props. Scene presets also include
-`warehouse_dwb` and `warehouse_rpp`.
+## Simulator teleoperation
 
 For simulator-only teleoperation and sensor checks:
 
@@ -85,6 +117,9 @@ The RViz2 configuration displays LiDAR, IMU, occupancy, costmaps, the global pat
 custom controller's projected arc. `/ground_truth/odom` is available to evaluation tools.
 
 ## Survey and save a map
+
+The published results use generated maps in simulation. The surveyed warehouse and maze map
+files still need to be collected for the broader SLAM-map benchmark.
 
 Launch mapping with the software freshly started, then teleoperate both sides of each aisle from
 the same known spawn pose. Return near the start for loop closure. Repeat separately for the maze.
