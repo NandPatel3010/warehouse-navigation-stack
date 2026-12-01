@@ -143,4 +143,4 @@ colcon test-result --verbose
 - Upstream components provide TurtleBot3, Gazebo, ROS bridging, Nav2 servers and baselines,
   SLAM Toolbox, AMCL, and robot_localization.
 
-[Design decisions and equations](docs/DESIGN.md) · [Interview notes](docs/INTERVIEW_NOTES.md)
+[Design decisions and equations](docs/DESIGN.md)
